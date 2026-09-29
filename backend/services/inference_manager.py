@@ -13,6 +13,7 @@ from backend.inference.base.speech import SpeechBackend
 from backend.inference.base.vision import VisionBackend
 from backend.inference.fallback.speech_backend import FallbackSpeechBackend
 from backend.inference.fallback.vision_backend import FallbackVisionBackend
+from backend.inference.fallback.yolo_backend import YoloVisionBackend
 from backend.inference.qualcomm.runtime import runtime_detector
 from backend.inference.qualcomm.speech_backend import QualcommSpeechBackend
 from backend.inference.qualcomm.vision_backend import QualcommVisionBackend
@@ -21,6 +22,7 @@ from backend.inference.qualcomm.vision_backend import QualcommVisionBackend
 class InferenceManager:
     def __init__(self):
         self._qualcomm_vision = QualcommVisionBackend()
+        self._yolo_vision = YoloVisionBackend()
         self._fallback_vision = FallbackVisionBackend()
         self._qualcomm_speech = QualcommSpeechBackend()
         self._fallback_speech = FallbackSpeechBackend()
@@ -28,6 +30,8 @@ class InferenceManager:
     def get_vision_backend(self) -> VisionBackend:
         if self._qualcomm_vision.is_available() and self._qualcomm_vision.is_executable():
             return self._qualcomm_vision
+        if self._yolo_vision.is_available():
+            return self._yolo_vision
         return self._fallback_vision
 
     def get_speech_backend(self) -> SpeechBackend:
