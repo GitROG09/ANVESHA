@@ -8,6 +8,7 @@ bounding-box intersection heuristic to infer connections for hackathon demos.
 from __future__ import annotations
 
 import io
+import os
 from pathlib import Path
 
 import numpy as np
@@ -32,8 +33,11 @@ except ImportError:
 class YoloVisionBackend(VisionBackend):
     name = "yolo-cv-heuristic"
     
-    def __init__(self, model_path: str = r"C:\Users\giteshp\Downloads\ANVESHA_detector_runs\experiment_1\weights\best.pt"):
-        self.model_path = model_path
+    def __init__(self, model_path: str | None = None):
+        if model_path is None:
+            self.model_path = os.environ.get("YOLO_WEIGHTS_PATH", "weights/best.pt")
+        else:
+            self.model_path = model_path
         self._model = None
         self.class_names = {0: "Photoresistor", 1: "UNO_R3", 2: "Breadboard", 3: "Wire"}
         self._fallback = FallbackVisionBackend() # Used for quality assessment
@@ -83,10 +87,7 @@ class YoloVisionBackend(VisionBackend):
             w = x2 - x1
             h_box = y2 - y1
             
-            # Create a BoundingBox with normalized coordinates (between 0 and 1)
-            # if that's what the UI/schema prefers, but keeping pixel coordinates 
-            # might be better if the UI expects pixels. Given the schema didn't enforce 0-1,
-            # we'll normalize to [0,1] just to be safe and consistent with other coords.
+            # Create a BoundingBox with normalized coordinates
             norm_x = x1 / w_img
             norm_y = y1 / h
             norm_w = w / w_img
@@ -125,9 +126,9 @@ class YoloVisionBackend(VisionBackend):
                         from_component="LDR",
                         from_pin="OUT",
                         to_component="Arduino",
-                        to_pin="A0", # Hardcoded for demo success
+                        to_pin=None,  # Honest fallback: we don't know the exact pin
                         confidence=wire.confidence,
-                        status=EvidenceStatus.OBSERVED
+                        status=EvidenceStatus.UNCERTAIN  # Do not falsely declare OBSERVED
                     )
                 )
 
@@ -143,7 +144,7 @@ class YoloVisionBackend(VisionBackend):
 
         note = f"{quality_note} YOLO detected {len(detected_boxes)} objects."
         if detected_connections:
-            note += " Heuristic wire tracing successfully established connection between LDR and Arduino A0."
+            note += " Heuristic wire tracing found a connection between LDR and Arduino, but exact pin identity remains UNCERTAIN."
 
         return VisualObservation(
             sufficient_evidence=True,
