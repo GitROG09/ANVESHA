@@ -9,3 +9,5 @@ Allowed provenance values are:
 - `real`: photographs captured from physical LDR hardware and manually annotated later.
 
 Real-world metrics remain unavailable until `provenance=real` records exist. Related captures must stay in one split/session group to prevent leakage. The held-out real test split must not be used for tuning.
+
+**Real-world LDR perception evaluation is pending acquisition of real photographs and independent ground-truth annotations.**
