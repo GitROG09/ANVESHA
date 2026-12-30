@@ -120,8 +120,8 @@ anvesha-ai/
 Requires Python 3.10+ and Node 18+.
 
 ```bash
-git clone <this-repo>
-cd anvesha-ai
+git clone https://github.com/GitROG09/ANVESHA.git
+cd ANVESHA
 
 # Backend
 python3 -m venv .venv
@@ -179,10 +179,13 @@ The Settings screen will then show `Qualcomm NPU` as the active backend.
 bash scripts/run_tests.sh
 ```
 
-Runs the full pytest suite (94 tests: experiment engine, verification,
-evidence fusion, perception adapter, evaluation, telemetry, inference
-backends, API) and the frontend production
-build/type-check in one command.
+The script expects a repository-root `.venv` with `requirements.txt`
+installed and Node.js/npm available on PATH. On Windows, run it from Git
+Bash or WSL because it uses the Unix-style `.venv/bin/python` path.
+
+The documented backend suite contains 94 tests. The frontend production
+build/type-check is a separate check performed by the script; report the
+backend and frontend results separately if one cannot run in your environment.
 
 ## Benchmarking
 
@@ -201,7 +204,10 @@ real-world perception metrics are included.
 
 The Qwen3-VL provider foundation is documented in `docs/ai_models.md`. It is
 not an active runtime: no Qwen3-VL weights have been downloaded and no actual
-Qwen inference has been validated.
+Qwen inference has been validated. The current CPU/OpenCV fallback performs
+frame-quality and rough region-count heuristics; it does not trace individual
+wire-to-pin connections. Scripted demo scenarios demonstrate the verification
+flow using explicitly labeled simulated evidence.
 
 ## Safety
 
